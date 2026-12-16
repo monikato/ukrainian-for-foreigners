@@ -6,6 +6,7 @@ import { LANGS, LANG_LABEL, HTML_LANG, t, swapLang, type Lang } from '../i18n';
 interface Props { lang: Lang; title: string; description: string; navActive?: string }
 const { lang, title, description, navActive } = Astro.props;
 const s = t(lang);
+const fullTitle = title.includes(s.siteName) ? title : `${title} – ${s.siteName}`;
 const path = Astro.url.pathname;
 const site = Astro.site!;
 const navItems: [keyof typeof s.nav, string | null][] = [
@@ -17,13 +18,14 @@ const navItems: [keyof typeof s.nav, string | null][] = [
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{title}</title>
+  <title>{fullTitle}</title>
   <meta name="description" content={description} />
   <link rel="canonical" href={new URL(path, site)} />
   {LANGS.map((l) => <link rel="alternate" hreflang={HTML_LANG[l]} href={new URL(swapLang(path, l), site)} />)}
   <link rel="alternate" hreflang="x-default" href={new URL(swapLang(path, 'en'), site)} />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <meta property="og:title" content={title} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:site_name" content={s.siteName} />
   <meta property="og:description" content={description} />
   <meta name="theme-color" content="#A8341F" />
 </head>

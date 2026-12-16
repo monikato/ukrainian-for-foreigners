@@ -1,7 +1,7 @@
 // Home page copy. Ukrainian examples follow the project text rules (– , stress marks, ʼ).
 export const HOME = {
   en: {
-    metaTitle: 'Learn Ukrainian online: rules, exercises and worksheets – Ukrainian for foreigners',
+    metaTitle: 'Learn Ukrainian online: rules, exercises and worksheets – Ї: Ukrainian for foreigners',
     metaDesc: 'Free Ukrainian lessons for foreigners from A0 to C1: clear rules, exercises that explain every answer, native audio and printable worksheets.',
     eyebrow: 'Ukrainian for foreigners · A0 to C1',
     h1: 'Understand the rule. Practise it. Print it.',
@@ -28,7 +28,7 @@ export const HOME = {
     proTitle: 'PRO: every worksheet, your progress, no ads', proText: 'All PDF downloads · progress by skill and level · ad-free lessons',
   },
   es: {
-    metaTitle: 'Aprende ucraniano online: reglas, ejercicios y fichas – Ukrainian for foreigners',
+    metaTitle: 'Aprende ucraniano online: reglas, ejercicios y fichas – Ї: Ukrainian for foreigners',
     metaDesc: 'Lecciones de ucraniano para extranjeros de A0 a C1: reglas claras, ejercicios que explican cada respuesta, audio nativo y fichas para imprimir.',
     eyebrow: 'Ucraniano para extranjeros · de A0 a C1',
     h1: 'Entiende la regla. Practícala. Imprímela.',
@@ -55,7 +55,7 @@ export const HOME = {
     proTitle: 'PRO: todas las fichas, tu progreso, sin anuncios', proText: 'Todas las descargas en PDF · progreso por destreza y nivel · lecciones sin anuncios',
   },
   zh: {
-    metaTitle: '在线学乌克兰语：规则、练习和练习册 – Ukrainian for foreigners',
+    metaTitle: '在线学乌克兰语：规则、练习和练习册 – Ї: Ukrainian for foreigners',
     metaDesc: '面向外国人的乌克兰语课程（A0–C1）：清晰的规则、每个答案都有讲解的练习、母语者音频和可打印练习册。',
     eyebrow: '外国人学乌克兰语 · A0 – C1',
     h1: '理解规则，练习，打印。',

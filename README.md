@@ -1,4 +1,4 @@
-# Ukrainian for foreigners
+# Ї: Ukrainian for foreigners
 
 Static site built with [Astro](https://astro.build). Interface in English, Spanish and Chinese
 (`/en/`, `/es/`, `/zh/`); Ukrainian content, audio and video are shared by all three.

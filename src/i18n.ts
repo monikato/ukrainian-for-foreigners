@@ -10,7 +10,7 @@ export const pick = (s: string, lang: Lang) => s.split('|')[LANGS.indexOf(lang)]
 
 export const ui = {
   en: {
-    siteName: 'Ukrainian for foreigners',
+    siteName: 'Ї: Ukrainian for foreigners',
     nav: { levels: 'Levels', grammar: 'Grammar', vocabulary: 'Vocabulary', skills: 'Skills', culture: 'Culture', worksheets: 'Worksheets' },
     soon: 'Soon',
     comingSoon: 'Coming soon',
@@ -23,7 +23,7 @@ export const ui = {
     fTeachers: 'For teachers', fSuggest: 'Suggest a topic', fPrivacy: 'Privacy and cookies',
   },
   es: {
-    siteName: 'Ukrainian for foreigners',
+    siteName: 'Ї: Ukrainian for foreigners',
     nav: { levels: 'Niveles', grammar: 'Gramática', vocabulary: 'Vocabulario', skills: 'Destrezas', culture: 'Cultura', worksheets: 'Fichas' },
     soon: 'Pronto',
     comingSoon: 'Próximamente',
@@ -36,7 +36,7 @@ export const ui = {
     fTeachers: 'Para profesores', fSuggest: 'Propón un tema', fPrivacy: 'Privacidad y cookies',
   },
   zh: {
-    siteName: 'Ukrainian for foreigners',
+    siteName: 'Ї: Ukrainian for foreigners',
     nav: { levels: '级别', grammar: '语法', vocabulary: '词汇', skills: '技能', culture: '文化', worksheets: '练习册' },
     soon: '即将推出',
     comingSoon: '即将推出',
