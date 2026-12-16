@@ -1,0 +1,19 @@
+---
+// Our own cross-stitch motif (rhombus + cross), drawn as 2px "stitches" on a 12×8 grid.
+// Use sparingly: thin bands only, never inside exercises or rule text.
+interface Props { color?: string; second?: string; height?: number; class?: string }
+const { color = 'var(--brand)', second = 'var(--ink)', height = 16, class: cls } = Astro.props;
+const id = 'vy-' + Math.random().toString(36).slice(2, 9);
+const red = [[6,1],[5,2],[7,2],[4,3],[8,3],[3,4],[9,4],[4,5],[8,5],[5,6],[7,6],[6,7]];
+const ink = [[6,4],[5,4],[7,4],[6,3],[6,5],[0,3],[0,5],[1,4],[11,3],[11,5],[10,4]];
+const s = height / 8;
+---
+<svg aria-hidden="true" focusable="false" class={cls} width="100%" height={height} style="display:block">
+  <defs>
+    <pattern id={id} width={12 * s} height={height} patternUnits="userSpaceOnUse">
+      {red.map(([x, y]) => <rect x={x * s} y={y * s} width={s} height={s} style={`fill:${color}`} />)}
+      {ink.map(([x, y]) => <rect x={x * s} y={y * s} width={s} height={s} style={`fill:${second}`} />)}
+    </pattern>
+  </defs>
+  <rect width="100%" height={height} fill={`url(#${id})`} />
+</svg>

@@ -1,0 +1,354 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import Base from '../../../../layouts/Base.astro';
+import Ornament from '../../../../components/Ornament.astro';
+import { LANGS, pick, t, type Lang } from '../../../../i18n';
+import {
+  LETTERS, WORDS_BY_LETTER, SYL_CONS, SYL_VOWELS, CHAINS, EXERCISES, LESSON_TEXT, audioId, letterAudioId,
+} from '../../../../data/a0-alphabet';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const T = LESSON_TEXT[lang];
+
+// Only link audio files that exist, so the page never requests a missing file.
+const audioDir = path.join(process.cwd(), 'public', 'audio', 'a0-1');
+const have = new Set(fs.existsSync(audioDir) ? fs.readdirSync(audioDir).filter((f) => f.endsWith('.mp3')).map((f) => f.slice(0, -4)) : []);
+const src = (id?: string) => (id && have.has(id) ? `/audio/a0-1/${id}.mp3` : '');
+const videoSrc = fs.existsSync(path.join(process.cwd(), 'public', 'video', 'a0-1-alphabet.mp4')) ? '/video/a0-1-alphabet.mp4' : '';
+
+const P = (s: string) => pick(s, lang);
+const letters = LETTERS.map((l, i) => ({
+  ...l, hintL: P(l.hint), trL: P(l.tr), aLetter: src(letterAudioId(i)), aWord: src(audioId(l.word)),
+}));
+const kindLabel = { v: T.vowel, c: T.cons, s: T.sign };
+
+// Exercises, resolved to this language for the client script.
+const exData = EXERCISES.map((ex) => ({
+  id: ex.id, title: P(ex.title), teaser: P(ex.teaser),
+  ruleTitle: ex.ruleTitle ? P(ex.ruleTitle) : '', rule: ex.rule ? P(ex.rule) : '',
+  parts: ex.parts.map((p) => ({
+    title: p.title ? P(p.title) : '', question: p.question ? P(p.question) : '',
+    sayTitle: p.sayTitle ? P(p.sayTitle) : '', sayText: p.sayText ? P(p.sayText) : '',
+    say: (p.say ?? []).map((s) => ({ text: s, audio: src(audioId(s)) })),
+    items: (p.items ?? []).map((it) => it.kind === 'build'
+      ? { kind: 'build', target: it.target, tr: P(it.tr), audio: src(it.audio) }
+      : { kind: 'choice', show: it.show, hide: !!it.hideUntilAnswered, audio: src(it.audio), correct: it.correct,
+          explain: P(it.explain), after: it.after ?? '', options: it.options.map((o) => ({ label: P(o.label), uk: !!o.uk })) }),
+  })),
+}));
+const ui = {
+  right: T.right, wrong: T.wrong, next: T.next, again: T.again2, score: T.score, done: T.done, undo: T.undo, clear: T.clear,
+  check: T.check, theWord: T.theWord, listen: T.listen, audioSoon: T.audioSoon, record: T.record, stop: T.stop,
+  you: T.you, both: T.both, recHelp: T.recHelp, noMic: T.noMic, recording: T.recording, continueTo: T.continueTo,
+};
+const tabIds = ['alphabet', 'reading', 'practice', 'worksheet'];
+---
+<Base lang={lang} title={T.metaTitle} description={T.metaDesc} navActive="levels">
+  <div class="wrap lesson">
+    <nav aria-label="Breadcrumb" class="crumbs">
+      <a href={`/${lang}/`}>A0</a><span aria-hidden="true">›</span><span>{T.crumbs[0]}</span><span aria-hidden="true">›</span><span aria-current="page">{T.crumbs[1]}</span>
+    </nav>
+    <header class="lesson-head">
+      <div class="tags"><span class="tag tag-level">A0</span><span class="tag">{T.tabs[0]}</span></div>
+      <h1 lang="uk">{LESSON_TEXT.title}</h1>
+      <p class="sub">{T.sub}</p>
+    </header>
+
+    <div role="tablist" aria-label={T.crumbs[1]} class="tabs">
+      {T.tabs.map((name, i) => (
+        <button role="tab" id={`tab-${tabIds[i]}`} aria-controls={`panel-${tabIds[i]}`} aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1} data-tab={tabIds[i]}>{i + 1} · {name}</button>
+      ))}
+    </div>
+
+    <!-- 1 · ALPHABET -->
+    <section role="tabpanel" id="panel-alphabet" aria-labelledby="tab-alphabet" class="panel">
+      <div class="intro-grid">
+        <div class="video card">
+          {videoSrc
+            ? <video controls preload="metadata" src={videoSrc}></video>
+            : <div class="video-ph"><span class="play" aria-hidden="true">▶</span><strong>{T.videoTitle}</strong><span>{T.videoNote}</span></div>}
+        </div>
+        <div class="how card">
+          <h2>{T.howTitle}</h2>
+          <p>{T.how1}</p>
+          <p>{T.how2}</p>
+          <p class="tip">{T.tip}</p>
+        </div>
+      </div>
+
+      <div class="pbox card" id="pb-letters" data-pbox>
+        <div class="pb-letter" lang="uk"><span data-pb-big>{letters[0].up}{letters[0].low}</span></div>
+        <div class="pb-info">
+          <span class="pb-lat" data-pb-lat>[{letters[0].lat}]</span>
+          <span class="pb-hint" data-pb-hint>{letters[0].hintL}</span>
+          <span class="pb-word"><span lang="uk" data-pb-text>{letters[0].word}</span> – <span data-pb-tr>{letters[0].trL}</span></span>
+          <div class="pb-btns">
+            <button class="btn btn-ghost" data-act="listen2">▶ {T.playLetter}</button>
+            <button class="btn btn-ghost" data-act="listen">▶ {T.playWord}</button>
+            <button class="btn btn-primary" data-act="rec">● {T.record}</button>
+            <button class="btn btn-ghost" data-act="you" hidden>▶ {T.you}</button>
+            <button class="btn btn-ghost" data-act="both" hidden>▶ {T.both}</button>
+          </div>
+          <p class="pb-note" data-pb-status>{T.recHelp}</p>
+          <p class="pb-soon" data-pb-soon hidden>{T.audioSoon}</p>
+        </div>
+      </div>
+
+      <div class="legend">
+        <span><i class="dot v"></i>{T.vowel}</span><span><i class="dot c"></i>{T.cons}</span><span><i class="dot s"></i>{T.sign}</span>
+        <span class="muted">{T.tapCard}</span>
+      </div>
+      <div class="letters">
+        {letters.map((l, i) => (
+          <button class={`lcard k-${l.kind}`} data-letter={i} aria-pressed={i === 0 ? 'true' : 'false'}
+            data-big={l.up + l.low} data-lat={l.lat} data-hint={l.hintL} data-text={l.word} data-tr={l.trL}
+            data-audio={l.aWord} data-audio2={l.aLetter} data-target="pb-letters">
+            <span class="lc-big" lang="uk">{l.up}{l.low}</span>
+            <span class="lc-lat">[{l.lat}] · {kindLabel[l.kind]}</span>
+            <span class="lc-word"><span lang="uk">{l.word}</span> – {l.trL}</span>
+          </button>
+        ))}
+      </div>
+      <div class="apo card">
+        <strong>{T.apoTitle}</strong> <span>{T.apo}</span> <span lang="uk">мʼя́со</span> [m-ya-so] – {T.meat}
+      </div>
+    </section>
+
+    <!-- 2 · READING -->
+    <section role="tabpanel" id="panel-reading" aria-labelledby="tab-reading" class="panel" hidden>
+      <div class="pbox pbox-slim card" id="pb-read" data-pbox>
+        <span class="pb-cur" lang="uk" data-pb-text>ма</span>
+        <div class="pb-btns">
+          <button class="btn btn-ghost" data-act="listen">▶ {T.listen}</button>
+          <button class="btn btn-primary" data-act="rec">● {T.record}</button>
+          <button class="btn btn-ghost" data-act="you" hidden>▶ {T.you}</button>
+          <button class="btn btn-ghost" data-act="both" hidden>▶ {T.both}</button>
+        </div>
+        <p class="pb-note" data-pb-status>{T.recHelp}</p>
+        <p class="pb-soon" data-pb-soon hidden>{T.audioSoon}</p>
+      </div>
+
+      <div class="read-grid">
+        <div class="card block">
+          <h2>{T.tableTitle}</h2>
+          <p class="muted">{T.tableText}</p>
+          <div class="syl-wrap">
+            <table class="syl">
+              <thead><tr><th></th>{SYL_VOWELS.map((v) => <th lang="uk">{v.toUpperCase()}</th>)}</tr></thead>
+              <tbody lang="uk">
+                {SYL_CONS.map((c) => (
+                  <tr><th>{c.toUpperCase()}</th>
+                    {SYL_VOWELS.map((v) => <td><button class={v === 'и' || v === 'і' ? 'ii' : ''} data-text={c + v} data-audio={src(audioId(c + v))} data-target="pb-read">{c + v}</button></td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <aside class="card block warn-box">
+          <h3>{T.pairTitle}</h3>
+          <p>{T.pairText}</p>
+        </aside>
+      </div>
+
+      <div class="card block">
+        <h2>{T.chainTitle}</h2>
+        <p class="muted">{T.chainText}</p>
+        <ol class="chains">
+          {CHAINS.map((c) => (
+            <li><button data-text={c.text} data-audio={src(audioId(c.text))} data-target="pb-read"><span lang="uk">{c.text}</span><span class="muted">{P(c.note)}</span></button></li>
+          ))}
+        </ol>
+      </div>
+
+      <div class="card block">
+        <h2>{T.wordsTitle}</h2>
+        <p class="muted">{T.wordsText}</p>
+        <div class="wl-chips" role="tablist" aria-label={T.wordsTitle}>
+          {WORDS_BY_LETTER.map((r, k) => <button role="tab" aria-selected={k === 0 ? 'true' : 'false'} data-wl={k} lang="uk">{r[0]}</button>)}
+        </div>
+        {WORDS_BY_LETTER.map((r, k) => (
+          <ul class="wl-words" data-wl-panel={k} hidden={k !== 0}>
+            {r.slice(1).map((w) => {
+              const p = w.split('|'); const uk = p[0]; const gl = p.length > 2 ? p[1 + LANGS.indexOf(lang)] : T.name;
+              return <li><button data-text={uk} data-audio={src(audioId(uk))} data-target="pb-read"><span lang="uk">{uk}</span><span class="muted">{gl}</span></button></li>;
+            })}
+          </ul>
+        ))}
+      </div>
+    </section>
+
+    <!-- 3 · PRACTICE -->
+    <section role="tabpanel" id="panel-practice" aria-labelledby="tab-practice" class="panel" hidden>
+      <h2 class="ex-h">{T.exTitle}</h2>
+      <div class="ex-list">
+        {exData.map((ex, k) => (
+          <button class="ex-card" data-ex={k} aria-pressed={k === 0 ? 'true' : 'false'}>
+            <span class="ex-n">{k + 1}</span><span class="ex-t">{ex.title}</span><span class="ex-s" lang="uk">{ex.teaser}</span>
+          </button>
+        ))}
+      </div>
+      <div id="ex-area" class="ex-area" aria-live="polite"></div>
+    </section>
+
+    <!-- 4 · WORKSHEET -->
+    <section role="tabpanel" id="panel-worksheet" aria-labelledby="tab-worksheet" class="panel" hidden>
+      <div class="ws card">
+        <div class="ws-prev" aria-hidden="true">
+          <div class="sheet"><Ornament height={12} /><i></i><i></i><i class="box"></i><i></i><i class="short"></i><i class="box"></i></div>
+        </div>
+        <div class="ws-body">
+          <span class="eyebrow">Worksheet · PDF · {T.pdfLang}</span>
+          <h2>{T.wsTitle}</h2>
+          <p class="muted">{T.wsText}</p>
+          <ol class="ws-pages">{T.wsPages.map((p) => <li>{p}</li>)}</ol>
+          <div class="ws-buy">
+            <button class="btn btn-primary" disabled aria-disabled="true">{T.wsBuy}</button>
+            <span class="tag tag-soon">{t(lang).comingSoon}</span>
+          </div>
+        </div>
+      </div>
+      <p class="next-lesson muted">{T.next2}</p>
+    </section>
+  </div>
+
+  <script type="application/json" id="lesson-data" set:html={JSON.stringify({ ex: exData, ui })} />
+</Base>
+
+<script>
+  import { initLesson } from '../../../../scripts/lesson';
+  initLesson();
+</script>
+
+<style is:global>
+  .lesson { padding-top: 28px; padding-bottom: 64px; }
+  .crumbs { display: flex; flex-wrap: wrap; gap: 8px; font-size: 14px; color: var(--muted); }
+  .lesson-head { margin: 16px 0 24px; display: flex; flex-direction: column; gap: 10px; }
+  .tags { display: flex; gap: 6px; }
+  .lesson-head h1 { font-size: clamp(32px, 5vw, 48px); }
+  .sub { font-size: 19px; color: var(--muted); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 2px solid var(--line); margin-bottom: 24px; }
+  .tabs button { min-height: 48px; padding: 0 18px; margin-bottom: -2px; border: 0; background: none; font-weight: 600; font-size: 16px;
+    color: var(--muted); border-bottom: 3px solid transparent; }
+  .tabs button[aria-selected='true'] { color: var(--brand); border-bottom-color: var(--brand); }
+  .panel { display: flex; flex-direction: column; gap: 20px; }
+  .panel[hidden] { display: none; }
+  .intro-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+  .video { overflow: hidden; aspect-ratio: 16 / 9; }
+  .video video { width: 100%; height: 100%; display: block; background: #000; }
+  .video-ph { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center;
+    background: var(--ink); color: #C9CCD1; padding: 24px; }
+  .video-ph strong { color: #fff; font: 700 20px var(--display); }
+  .play { width: 56px; height: 56px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 20px; }
+  .how { padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+  .how h2 { font-size: 20px; }
+  .tip { background: var(--sand-tint); border: 1px solid var(--sand); border-radius: 12px; padding: 12px 14px; font-size: 15px; }
+  .pbox { padding: 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
+  .pb-letter { width: 140px; height: 140px; border-radius: 20px; background: var(--brand-tint); color: var(--brand); display: grid; place-items: center;
+    font: 700 56px var(--display); flex: none; }
+  .pb-info { flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px; }
+  .pb-lat { font-weight: 700; font-size: 18px; }
+  .pb-hint { color: var(--muted); }
+  .pb-word { font-size: 22px; font-weight: 600; }
+  .pb-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .pb-note { font-size: 14px; color: var(--muted); }
+  .pb-soon { font-size: 14px; color: var(--warn); }
+  .pbox-slim .pb-note, .pbox-slim .pb-soon { flex-basis: 100%; margin-top: -12px; }
+  .pbox-slim { position: sticky; top: 8px; z-index: 2; box-shadow: 0 6px 20px rgba(22, 24, 29, .06); }
+  .pb-cur { font: 700 32px var(--display); color: var(--brand); min-width: 120px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; font-size: 14px; font-weight: 600; }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .dot.v { background: var(--brand); } .dot.c { background: var(--ink); } .dot.s { background: #b99a5b; }
+  .letters { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+  .lcard { text-align: left; border: 2px solid transparent; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+  .lcard.k-v { background: #F6E3DC; } .lcard.k-c { background: #EFECE4; } .lcard.k-s { background: #EFE2C8; }
+  .lcard[aria-pressed='true'] { border-color: var(--brand); }
+  .lcard:hover { border-color: var(--line-strong); }
+  .lc-big { font: 700 28px var(--display); }
+  .k-v .lc-big { color: var(--brand); }
+  .lc-lat { font-size: 13px; color: var(--muted); }
+  .lc-word { font-size: 14px; }
+  .apo { padding: 16px 20px; }
+  .read-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(240px, 1fr); gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .read-grid { grid-template-columns: 1fr; } }
+  .block { padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+  .block h2 { font-size: 22px; }
+  .warn-box { background: var(--sand-tint); border-color: var(--sand); }
+  .warn-box h3 { font-size: 18px; }
+  .syl-wrap { overflow-x: auto; }
+  .syl { border-collapse: separate; border-spacing: 6px; }
+  .syl th { font: 700 16px var(--display); color: var(--muted); padding: 4px 8px; }
+  .syl button { min-width: 56px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-size: 18px; }
+  .syl button.ii { background: var(--sand-tint); }
+  .syl button:hover, .chains button:hover, .wl-words button:hover { border-color: var(--brand); }
+  .chains { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .chains button, .wl-words button { width: 100%; text-align: left; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px;
+    padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); font-size: 18px; }
+  .chains .muted, .wl-words .muted { font-size: 14px; }
+  .wl-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .wl-chips button { min-width: 44px; min-height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font: 700 17px var(--display); }
+  .wl-chips button[aria-selected='true'] { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .wl-words { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+  .ex-h { font-size: 24px; }
+  .ex-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+  .ex-card { text-align: left; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; padding: 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--surface); }
+  .ex-card[aria-pressed='true'] { border-color: var(--brand); background: var(--brand-tint); }
+  .ex-n { grid-row: span 2; width: 28px; height: 28px; border-radius: 8px; background: var(--ink); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+  .ex-t { font-weight: 700; }
+  .ex-s { font-size: 13px; color: var(--muted); }
+  .ws { padding: 28px; display: flex; flex-wrap: wrap; gap: 32px; }
+  .ws-prev { flex: 0 0 220px; height: 300px; background: var(--paper); border-radius: 12px; display: grid; place-items: center; }
+  .sheet { width: 170px; height: 240px; background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 0 16px 16px; display: flex; flex-direction: column; gap: 9px; overflow: hidden; }
+  .sheet svg { margin: 0 -16px 4px; width: calc(100% + 32px); }
+  .sheet i { height: 6px; background: var(--line-strong); border-radius: 2px; }
+  .sheet i.short { width: 60%; } .sheet i.box { height: 40px; background: none; border: 1px solid var(--line); }
+  .ws-body { flex: 1 1 320px; display: flex; flex-direction: column; gap: 12px; }
+  .ws-body h2 { font-size: 24px; }
+  .ws-pages { margin: 0; padding-left: 22px; line-height: 1.8; }
+  .ws-buy { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .next-lesson { text-align: right; }
+
+  /* exercises (rendered by the script) */
+  .ex-area { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 16px; }
+  .ex-title { font-size: 24px; }
+  .rule { padding: 20px 24px; background: var(--sand-tint); border-color: var(--sand); display: flex; flex-direction: column; gap: 8px; }
+  .rule h3 { font-size: 18px; }
+  .ex-part { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 16px; }
+  .ex-part h3 { font-size: 19px; }
+  .q-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-weight: 600; }
+  .q-bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .q-bar i { display: block; height: 100%; width: 0; background: var(--brand); transition: width .3s; }
+  .q-card { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+  .q-prompt { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; min-height: 48px; }
+  .q-show { font: 700 40px var(--display); }
+  .q-soon { font-size: 14px; color: var(--warn); flex-basis: 100%; }
+  .q-tr { font-size: 18px; color: var(--muted); }
+  .q-opts { display: flex; flex-wrap: wrap; gap: 10px; }
+  .q-opt { min-height: 52px; min-width: 120px; padding: 0 22px; border-radius: 12px; border: 2px solid var(--brand); background: var(--surface);
+    color: var(--brand); font-weight: 600; font-size: 18px; }
+  .q-opt[lang="uk"] { font-size: 22px; }
+  .q-opt:not(:disabled):hover { background: var(--brand-tint); }
+  .q-opt:disabled { cursor: default; }
+  .q-opt.is-ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .q-opt.is-no { border-color: var(--warn); color: var(--warn); }
+  .q-fb { border-radius: 12px; padding: 14px 16px; line-height: 1.5; }
+  .q-fb.ok { background: var(--ok-tint); color: #1f4d2c; }
+  .q-fb.no { background: var(--warn-tint); color: #6e3a00; }
+  .q-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; }
+  .q-done { font: 700 22px var(--display); }
+  .b-slots { display: flex; flex-wrap: wrap; gap: 8px; }
+  .b-slot { width: 52px; height: 60px; border-bottom: 3px solid var(--ink); display: grid; place-items: center; font: 700 28px var(--display); }
+  .b-tiles { display: flex; flex-wrap: wrap; gap: 8px; }
+  .b-tile { width: 52px; height: 52px; border-radius: 12px; border: 1px solid var(--line-strong); background: var(--paper); font: 700 24px var(--display); }
+  .b-tile:disabled { opacity: .3; }
+  .say-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .say-list button { min-height: 48px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font-size: 20px; }
+  .say-list button[aria-pressed="true"] { border: 2px solid var(--brand); background: var(--brand-tint); }
+  .btn.is-rec { background: var(--ink); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+</style>

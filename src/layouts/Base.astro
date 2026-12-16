@@ -1,0 +1,103 @@
+---
+import '../styles/global.css';
+import Ornament from '../components/Ornament.astro';
+import { LANGS, LANG_LABEL, HTML_LANG, t, swapLang, type Lang } from '../i18n';
+
+interface Props { lang: Lang; title: string; description: string; navActive?: string }
+const { lang, title, description, navActive } = Astro.props;
+const s = t(lang);
+const path = Astro.url.pathname;
+const site = Astro.site!;
+const navItems: [keyof typeof s.nav, string | null][] = [
+  ['levels', null], ['grammar', null], ['vocabulary', null], ['skills', null], ['culture', null], ['worksheets', null],
+];
+---
+<!doctype html>
+<html lang={HTML_LANG[lang]}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={new URL(path, site)} />
+  {LANGS.map((l) => <link rel="alternate" hreflang={HTML_LANG[l]} href={new URL(swapLang(path, l), site)} />)}
+  <link rel="alternate" hreflang="x-default" href={new URL(swapLang(path, 'en'), site)} />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta name="theme-color" content="#A8341F" />
+</head>
+<body>
+  <a class="skip" href="#main">{s.skip}</a>
+  <div class="top-band"><Ornament /></div>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="logo" href={`/${lang}/`}>
+        <span class="logo-mark" lang="uk" aria-hidden="true">Ї</span>
+        <span class="logo-text">Ukrainian<span> for foreigners</span></span>
+      </a>
+      <nav aria-label="Main" class="main-nav">
+        {navItems.map(([k]) => (
+          <span class={'nav-item' + (navActive === k ? ' is-active' : '')} aria-disabled={navActive === k ? undefined : 'true'} title={navActive === k ? undefined : s.comingSoon}>{s.nav[k]}</span>
+        ))}
+      </nav>
+      <div class="lang-switch" role="group" aria-label={s.langMenu}>
+        {LANGS.map((l) => (
+          <a href={swapLang(path, l)} hreflang={HTML_LANG[l]} lang={HTML_LANG[l]} aria-current={l === lang ? 'true' : undefined}
+             class={l === lang ? 'is-on' : ''} data-lang={l}>{LANG_LABEL[l]}</a>
+        ))}
+      </div>
+    </div>
+  </header>
+
+  <main id="main"><slot /></main>
+
+  <div class="foot-band"><Ornament /></div>
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <div class="footer-brand">
+        <span class="footer-name">{s.siteName}</span>
+        <span>{s.footerTag}</span>
+      </div>
+      <nav aria-label={s.footerLearn}><span class="fh">{s.footerLearn}</span><span>{s.fLevels}</span><span>{s.fTest}</span><span>{s.fVerbs}</span></nav>
+      <nav aria-label={s.footerShop}><span class="fh">{s.footerShop}</span><span>{s.fWorksheets}</span><span>{s.fPacks}</span><span>{s.fPro}</span></nav>
+      <nav aria-label={s.footerAbout}><span class="fh">{s.footerAbout}</span><span>{s.fTeachers}</span><span>{s.fSuggest}</span><span>{s.fPrivacy}</span></nav>
+    </div>
+    <div class="wrap copy">© {new Date().getFullYear()} {s.siteName}</div>
+  </footer>
+  <script is:inline>
+    // Remember the chosen interface language for the next visit to "/".
+    document.querySelectorAll('.lang-switch a').forEach(function (a) {
+      a.addEventListener('click', function () { try { localStorage.setItem('uff-lang', a.dataset.lang); } catch (e) {} });
+    });
+  </script>
+</body>
+</html>
+
+<style>
+  .top-band { background: var(--surface); padding-top: 8px; }
+  .site-header { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .header-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding-top: 14px; padding-bottom: 14px; }
+  .logo { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
+  .logo-mark { width: 36px; height: 36px; border-radius: 9px; background: var(--brand); color: #fff; display: grid; place-items: center;
+    font: 700 20px var(--display); }
+  .logo-text { font: 700 17px var(--display); }
+  .logo-text span { font-weight: 500; color: var(--muted); }
+  .main-nav { display: flex; flex-wrap: wrap; gap: 4px 20px; flex: 1 1 auto; font-weight: 500; font-size: 15px; }
+  .nav-item { color: var(--ink); }
+  .nav-item[aria-disabled] { color: var(--muted); cursor: default; }
+  .nav-item.is-active { color: var(--brand); }
+  .lang-switch { display: flex; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .lang-switch a { min-width: 48px; min-height: 44px; padding: 0 12px; display: grid; place-items: center; color: var(--ink); font-weight: 600; font-size: 14px; }
+  .lang-switch a:hover { background: var(--paper); text-decoration: none; }
+  .lang-switch a.is-on { background: var(--ink); color: #fff; }
+  .foot-band { padding-bottom: 8px; }
+  .site-footer { background: var(--ink); color: #C9CCD1; font-size: 15px; }
+  .footer-row { display: flex; flex-wrap: wrap; gap: 32px 40px; padding-top: 48px; padding-bottom: 24px; }
+  .footer-row nav { flex: 1 1 150px; display: flex; flex-direction: column; gap: 8px; }
+  .footer-brand { flex: 2 1 280px; display: flex; flex-direction: column; gap: 10px; }
+  .footer-name { font: 700 17px var(--display); color: #fff; }
+  .fh { color: #fff; font-weight: 600; }
+  .copy { padding-bottom: 32px; font-size: 13px; color: #9a9ea6; }
+  @media (max-width: 760px) { .main-nav { order: 3; flex-basis: 100%; } }
+</style>

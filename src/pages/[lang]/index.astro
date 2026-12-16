@@ -1,0 +1,168 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import Base from '../../layouts/Base.astro';
+import Ornament from '../../components/Ornament.astro';
+import { LANGS, t, type Lang } from '../../i18n';
+import { HOME } from '../../data/home';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const H = HOME[lang];
+const s = t(lang);
+const lesson = `/${lang}/a0/alphabet/`;
+const wodAudio = fs.existsSync(path.join(process.cwd(), 'public', 'audio', 'words', 'vyshyvanka.mp3')) ? '/audio/words/vyshyvanka.mp3' : '';
+const codes = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1'];
+const zeroBig = ['А Б В Г Ґ', 'ь ї є', 'ма́ма', 'Приві́т!'];
+const skillColors = ['grammar', 'vocabulary', 'listening', 'reading', 'speaking', 'writing'];
+---
+<Base lang={lang} title={H.metaTitle} description={H.metaDesc}>
+  <section class="wrap hero">
+    <div class="hero-main">
+      <p class="eyebrow">{H.eyebrow}</p>
+      <h1>{H.h1}</h1>
+      <p class="lead">{H.lead}</p>
+      <div><a class="btn btn-primary btn-lg" href={lesson}>{H.startCta} →</a></div>
+      <div class="levels">
+        <span class="lv-label">{H.levelsLabel}</span>
+        <div class="lv-row">
+          {codes.map((c, i) => i === 0
+            ? <a class="lv" href={lesson}><b>{c}</b><span>{H.levels[i]}</span></a>
+            : <span class="lv is-soon" aria-disabled="true" title={s.comingSoon}><b>{c}</b><span>{H.levels[i]}</span><em>{s.soon}</em></span>)}
+        </div>
+      </div>
+    </div>
+    <aside class="hero-side">
+      <div class="test-card">
+        <h2>{H.testTitle}</h2>
+        <p>{H.testText}</p>
+        <p class="meta">{H.testMeta}</p>
+        <span class="btn btn-sand" aria-disabled="true">{H.testCta} · {s.soon}</span>
+        <div class="test-band"><Ornament color="var(--sand)" second="#fff" /></div>
+      </div>
+      <div class="card wod">
+        <span class="wod-label">{H.wodLabel}</span>
+        <div class="wod-row">
+          <span lang="uk" class="wod-word">вишива́нка</span>
+          {wodAudio && <button class="wod-play" aria-label={H.wodPlay} data-audio={wodAudio}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button>}
+        </div>
+        <span class="muted">{H.wodGloss}</span>
+      </div>
+    </aside>
+  </section>
+
+  <section class="wrap section-tight">
+    <div class="card zero">
+      <div class="zero-head">
+        <p class="eyebrow">{H.zeroEyebrow}</p>
+        <h2 class="section-title">{H.zeroTitle}</h2>
+        <p class="muted">{H.zeroText}</p>
+      </div>
+      <div class="zero-grid">
+        {H.zero.map(([title, text], i) => i === 0
+          ? <a class="zcard is-open" href={lesson}><span lang="uk" class="zbig">{zeroBig[i]}</span><span class="zt">{title}</span><span class="zx">{text}</span><span class="zgo">{H.open} →</span></a>
+          : <div class="zcard"><span lang="uk" class="zbig">{zeroBig[i]}</span><span class="zt">{title}</span><span class="zx">{text}</span><span class="tag tag-soon">{s.comingSoon}</span></div>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section">
+    <h2 class="section-title">{H.skillsTitle}</h2>
+    <div class="skills">
+      {H.skills.map(([title, text], i) => (
+        <div class="skill card" style={`--c: var(--c-${skillColors[i]}); --t: var(--t-${skillColors[i]})`}>
+          <div class="skill-band"><Ornament color={`var(--c-${skillColors[i]})`} /></div>
+          <div class="skill-body">
+            <span class="skill-t">{title}</span>
+            <span class="muted">{text}</span>
+            <span class="tag tag-soon">{s.comingSoon}</span>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="ws-sec">
+    <div class="wrap section">
+      <h2 class="section-title">{H.wsTitle}</h2>
+      <p class="muted">{H.wsText}</p>
+      <div class="ws-grid">
+        <a class="card ws-card" href={lesson + '#worksheet'}>
+          <div class="ws-thumb" aria-hidden="true"><span></span><span class="mid"><Ornament height={12} /></span><span></span></div>
+          <div class="ws-b"><span class="eyebrow">{H.wsCard[0]}</span><span class="zt">{H.wsCard[1]}</span><span class="muted">{H.wsCard[2]}</span><span class="tag tag-soon">{s.comingSoon}</span></div>
+        </a>
+      </div>
+      <div class="pro">
+        <div><h3>{H.proTitle}</h3><p>{H.proText}</p></div>
+        <span class="btn btn-sand" aria-disabled="true">PRO · {s.soon}</span>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    document.querySelectorAll<HTMLButtonElement>('.wod-play').forEach((b) => b.addEventListener('click', () => new Audio(b.dataset.audio!).play()));
+  </script>
+</Base>
+
+<style>
+  .hero { display: flex; flex-wrap: wrap; gap: 40px; padding-top: 56px; padding-bottom: 40px; }
+  .hero-main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+  .hero h1 { font-size: clamp(36px, 5.2vw, 56px); line-height: 1.1; }
+  .lead { font-size: 19px; color: var(--muted); max-width: 620px; }
+  .btn-lg { min-height: 56px; padding: 0 28px; font-size: 18px; }
+  .levels { display: flex; flex-direction: column; gap: 10px; }
+  .lv-label { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .lv-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .lv { position: relative; min-width: 110px; padding: 10px 16px; border-radius: 12px; background: var(--surface); border: 2px solid var(--brand); display: flex; flex-direction: column; color: var(--ink); }
+  .lv:hover { text-decoration: none; background: var(--brand-tint); color: var(--ink); }
+  .lv b { font: 700 18px var(--display); }
+  .lv span { font-size: 13px; color: var(--muted); }
+  .lv.is-soon { border: 1px solid var(--line); opacity: .75; }
+  .lv em { font-style: normal; font-size: 11px; font-weight: 700; color: #6b4d12; }
+  .hero-side { flex: 1 1 320px; display: flex; flex-direction: column; gap: 16px; }
+  .test-card { background: var(--brand); color: #fff; border-radius: 20px; padding: 28px 28px 0; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
+  .test-card h2 { font-size: 24px; }
+  .test-card p { color: #F6DDD7; }
+  .test-card .meta { font-size: 14px; }
+  .test-card .btn { align-self: flex-start; }
+  .test-band { margin: 8px -28px 0; padding: 10px 0; background: #8F2B19; }
+  .wod { padding: 22px; display: flex; flex-direction: column; gap: 6px; }
+  .wod-label { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .wod-row { display: flex; align-items: center; gap: 12px; }
+  .wod-word { font: 700 28px var(--display); }
+  .wod-play { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--paper); color: var(--brand); display: grid; place-items: center; }
+  .section-tight { padding-bottom: 24px; }
+  .zero { padding: 36px; display: flex; flex-direction: column; gap: 24px; }
+  .zero-head { display: flex; flex-direction: column; gap: 8px; }
+  .zero-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .zcard { background: var(--paper); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 8px; color: var(--ink); border: 2px solid transparent; }
+  .zcard.is-open { border-color: var(--brand); background: var(--brand-tint); }
+  .zcard.is-open:hover { text-decoration: none; color: var(--ink); background: #f3dcd5; }
+  .zcard .tag { align-self: flex-start; }
+  .zbig { font: 700 28px var(--display); color: var(--brand); }
+  .zt { font-size: 18px; font-weight: 700; }
+  .zx { font-size: 15px; color: var(--muted); }
+  .zgo { font-weight: 700; color: var(--brand); margin-top: auto; }
+  .skills { margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+  .skill { overflow: hidden; display: flex; flex-direction: column; }
+  .skill-band { background: var(--t); padding: 10px 0; }
+  .skill-body { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 6px; }
+  .skill-t { font-size: 18px; font-weight: 700; color: var(--c); }
+  .skill .tag { align-self: flex-start; margin-top: 6px; }
+  .ws-sec { background: var(--surface); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .ws-sec .muted { margin-top: 8px; }
+  .ws-grid { margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+  .ws-card { overflow: hidden; display: flex; flex-direction: column; color: var(--ink); }
+  .ws-card:hover { text-decoration: none; color: var(--ink); border-color: var(--brand); }
+  .ws-thumb { height: 150px; background: var(--paper); display: flex; align-items: flex-end; justify-content: center; gap: 10px; padding-top: 24px; }
+  .ws-thumb span { width: 96px; height: 126px; background: #fff; border: 1px solid var(--line); border-radius: 4px 4px 0 0; overflow: hidden; }
+  .ws-thumb span:first-child { transform: rotate(-4deg); } .ws-thumb span:last-child { transform: rotate(4deg); }
+  .ws-b { padding: 20px; display: flex; flex-direction: column; gap: 6px; }
+  .ws-b .tag { align-self: flex-start; }
+  .pro { margin-top: 28px; background: var(--ink); color: #fff; border-radius: 20px; padding: 28px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+  .pro h3 { font-size: 22px; }
+  .pro p { color: #C9CCD1; margin-top: 6px; }
+  @media (max-width: 640px) { .zero { padding: 24px; } .hero { padding-top: 36px; } }
+</style>
