@@ -1,18 +1,32 @@
 ---
-// Our own cross-stitch motif (rhombus + cross), drawn as 2px "stitches" on a 12×8 grid.
-// Use sparingly: thin bands only, never inside exercises or rule text.
+// Brand band: letters that exist only in the Ukrainian alphabet (Ї Ґ Є І and the apostrophe ʼ),
+// alternating filled and outlined. Use sparingly: thin bands only, never inside exercises or rule text.
 interface Props { color?: string; second?: string; height?: number; class?: string }
-const { color = 'var(--brand)', second = 'var(--ink)', height = 16, class: cls } = Astro.props;
-const id = 'vy-' + Math.random().toString(36).slice(2, 9);
-const red = [[6,1],[5,2],[7,2],[4,3],[8,3],[3,4],[9,4],[4,5],[8,5],[5,6],[7,6],[6,7]];
-const ink = [[6,4],[5,4],[7,4],[6,3],[6,5],[0,3],[0,5],[1,4],[11,3],[11,5],[10,4]];
-const s = height / 8;
+const { color = 'var(--brand)', second = 'var(--ink)', height = 22, class: cls } = Astro.props;
+const id = 'lb-' + Math.random().toString(36).slice(2, 9);
+const fs = height * 0.8;
+// [glyph, slot width in em, colour key, outlined?]
+// solid glyphs only: outlined letters look like empty boxes at band size
+const seq: [string, number, 'a' | 'b' | 'dot', boolean][] = [
+  ['Ї', 1.2, 'a', false], ['·', 0.9, 'dot', false], ['Ґ', 1.2, 'b', false], ['·', 0.9, 'dot', false],
+  ['Є', 1.2, 'a', false], ['·', 0.9, 'dot', false], ['ʼ', 0.7, 'b', false], ['·', 0.9, 'dot', false],
+];
+let x = 0;
+const glyphs = seq.map(([g, w, c, outline]) => {
+  const cx = x + (w * fs) / 2; x += w * fs;
+  return { g, cx, c, outline };
+});
+const tile = x;
+const base = height * 0.9;
+const sw = Math.max(0.8, fs / 22);
 ---
 <svg aria-hidden="true" focusable="false" class={cls} width="100%" height={height} style="display:block">
   <defs>
-    <pattern id={id} width={12 * s} height={height} patternUnits="userSpaceOnUse">
-      {red.map(([x, y]) => <rect x={x * s} y={y * s} width={s} height={s} style={`fill:${color}`} />)}
-      {ink.map(([x, y]) => <rect x={x * s} y={y * s} width={s} height={s} style={`fill:${second}`} />)}
+    <pattern id={id} width={tile} height={height} patternUnits="userSpaceOnUse">
+      {glyphs.map(({ g, cx, c, outline }) => (
+        <text x={cx} y={base} text-anchor="middle"
+          style={`font: 700 ${fs}px var(--display); ${outline ? `fill:none;stroke:${c === 'a' ? color : second};stroke-width:${sw}px` : `fill:${c === 'a' ? color : c === 'b' ? second : 'var(--sand)'}`}`}>{g}</text>
+      ))}
     </pattern>
   </defs>
   <rect width="100%" height={height} fill={`url(#${id})`} />

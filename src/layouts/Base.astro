@@ -75,7 +75,7 @@ const navItems: [keyof typeof s.nav, string | null][] = [
 </html>
 
 <style>
-  .top-band { background: var(--surface); padding-top: 8px; }
+  .top-band { background: var(--surface); padding-top: 10px; overflow: hidden; }
   .site-header { background: var(--surface); border-bottom: 1px solid var(--line); }
   .header-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding-top: 14px; padding-bottom: 14px; }
   .logo { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
@@ -91,7 +91,7 @@ const navItems: [keyof typeof s.nav, string | null][] = [
   .lang-switch a { min-width: 48px; min-height: 44px; padding: 0 12px; display: grid; place-items: center; color: var(--ink); font-weight: 600; font-size: 14px; }
   .lang-switch a:hover { background: var(--paper); text-decoration: none; }
   .lang-switch a.is-on { background: var(--ink); color: #fff; }
-  .foot-band { padding-bottom: 8px; }
+  .foot-band { padding-bottom: 10px; overflow: hidden; }
   .site-footer { background: var(--ink); color: #C9CCD1; font-size: 15px; }
   .footer-row { display: flex; flex-wrap: wrap; gap: 32px 40px; padding-top: 48px; padding-bottom: 24px; }
   .footer-row nav { flex: 1 1 150px; display: flex; flex-direction: column; gap: 8px; }

@@ -71,3 +71,9 @@ button { font: inherit; cursor: pointer; }
   .section { padding-top: 40px; padding-bottom: 40px; }
   .section-title { font-size: 26px; }
 }
+
+/* Big decorative letter behind a heading (brand direction "letters as ornament") */
+.deco-wrap { position: relative; isolation: isolate; }
+.deco-letter { position: absolute; z-index: -1; pointer-events: none; user-select: none; font: 700 var(--deco-size, 260px)/0.8 var(--display);
+  color: transparent; -webkit-text-stroke: 1.5px var(--brand); opacity: .22; }
+@media (max-width: 640px) { .deco-letter { --deco-size: 160px; opacity: .14; } }
