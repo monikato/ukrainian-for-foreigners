@@ -227,7 +227,7 @@ const B1_MODEL = 'Минулого літа я був дуже щасливий.
 const MILD = 'mild|suave|弱', STRONG = 'very strong|muy fuerte|很强';
 
 const B1: Lesson = {
-  slug: 'emotions', level: 'B1', audio: 'vocab-b1-emotions', deco: 'Е', title: 'Я так радий тебе бачити!', tab: 'Емоції',
+  slug: 'emotions', level: 'B1', audio: 'vocab-b1-emotions', deco: 'Е', title: 'Я такий радий тебе бачити!', tab: 'Емоції',
   sub: 'Emotions and feelings: adjectives, verbs and the cases they need|Emociones y sentimientos: adjetivos, verbos y los casos que rigen|情绪和感受：形容词、动词及其支配的格', topic: 'People|Personas|人',
   meta: ['12 adjectives + 10 verbs|12 adjetivos + 10 verbos|12 个形容词 + 10 个动词', '6 exercises|6 ejercicios|6 个练习', '≈ 75 min', 'Topic · People and relationships|Tema · Personas y relaciones|主题 · 人与人际关系'],
   metaTitle: 'Emotions in Ukrainian: adjectives and verbs of feeling – B1|Las emociones en ucraniano: adjetivos y verbos de sentimiento – B1|乌克兰语情绪表达：形容词和情感动词 – B1',
