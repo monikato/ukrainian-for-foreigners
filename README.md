@@ -28,6 +28,11 @@ which is used for canonical and hreflang links.
 | `src/data/a0-alphabet.ts` | Lesson content, exercises, translations, audio list |
 | `src/data/alphabet-gen.ts` | 33 letter cards and words by letter |
 | `src/scripts/lesson.ts` | Tabs, recording, exercises |
+| `src/pages/[lang]/vocabulary/` | Vocabulary: index and lessons `/{lang}/vocabulary/{level}/{slug}/` (3 tabs) |
+| `src/data/vocab.ts` | Vocabulary lessons A1 «Дім», A2 «Як ча́сто?», B1 «Емоції»: words, rules, exercises, translations |
+| `src/data/vocab-ui.ts` | Interface text of the vocabulary lessons |
+| `src/lib/vocab-art.ts` | Illustrations: room and activity symbols, faces, house, floor plan |
+| `src/scripts/vocab.ts` | Vocabulary exercises: memory, letters, sorting, plan, order, gap-fill, quiz, writing… |
 | `src/components/Ornament.astro` | Our own cross-stitch band |
 | `src/styles/` | Brand colours, section colours, self-hosted fonts |
 
@@ -43,6 +48,14 @@ E words, F hard/soft, G apostrophe, H signs); the same list is `RECORDING_LIST` 
 shows the word as text with a note. The main video goes to `public/video/a0-1-alphabet.mp4`.
 
 The learner's own recording stays in the browser and is never uploaded.
+
+### Vocabulary lessons
+
+Audio folders: `public/audio/vocab-a1-house/`, `public/audio/vocab-a2-frequency/`, `public/audio/vocab-b1-emotions/`.
+Record one file per block with 2-second pauses (`vocab-a1-house_W.wav`, `…_X.wav` …); fragments are named
+`W01.mp3`, `X01.mp3` … in the order of `recordingList()` in `src/data/vocab.ts`. Blocks: W words · X also useful ·
+F things at home · S example sentences · P phrases · V verb examples · Q quiz sentences · T text.
+Until a file exists, the page shows “Audio is being recorded”.
 
 ## Not built yet
 

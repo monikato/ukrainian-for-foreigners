@@ -73,14 +73,15 @@ const skillColors = ['grammar', 'vocabulary', 'listening', 'reading', 'speaking'
     <h2 class="section-title">{H.skillsTitle}</h2>
     <div class="skills">
       {H.skills.map(([title, text], i) => (
-        <div class="skill card" style={`--c: var(--c-${skillColors[i]}); --t: var(--t-${skillColors[i]})`}>
+        <Fragment>{(() => { const Tag = skillColors[i] === 'vocabulary' ? 'a' : 'div'; return (
+        <Tag class="skill card" href={Tag === 'a' ? `/${lang}/vocabulary/` : undefined} style={`--c: var(--c-${skillColors[i]}); --t: var(--t-${skillColors[i]})`}>
           <div class="skill-band"><Ornament color={`var(--c-${skillColors[i]})`} /></div>
           <div class="skill-body">
             <span class="skill-t">{title}</span>
             <span class="muted">{text}</span>
-            <span class="tag tag-soon">{s.comingSoon}</span>
+            {Tag === 'div' && <span class="tag tag-soon">{s.comingSoon}</span>}
           </div>
-        </div>
+        </Tag>); })()}</Fragment>
       ))}
     </div>
   </section>
@@ -148,6 +149,7 @@ const skillColors = ['grammar', 'vocabulary', 'listening', 'reading', 'speaking'
   .zgo { font-weight: 700; color: var(--brand); margin-top: auto; }
   .skills { margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
   .skill { overflow: hidden; display: flex; flex-direction: column; }
+  a.skill { color: var(--ink); } a.skill:hover { text-decoration: none; color: var(--ink); border-color: var(--c); }
   .skill-band { background: var(--t); padding: 10px 0; }
   .skill-body { padding: 16px 20px 20px; display: flex; flex-direction: column; gap: 6px; }
   .skill-t { font-size: 18px; font-weight: 700; color: var(--c); }
