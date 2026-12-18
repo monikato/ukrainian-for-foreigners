@@ -1,0 +1,73 @@
+---
+// Level page: every lesson of one level, from all sections, grouped by section.
+import Base from '../../../layouts/Base.astro';
+import LessonCard from '../../../components/LessonCard.astro';
+import { LANGS, pick, t, type Lang } from '../../../i18n';
+import {
+  LEVELS, LEVEL_NAME, SECTION_COLOR, SECTION_HREF, SECTION_LABEL, groupedAt, lessonsAt, levelHref, levelsWithLessons, type Level,
+} from '../../../data/catalog';
+
+export function getStaticPaths() {
+  // Only levels that already have lessons get a page; the others show "Soon" in the level switcher.
+  return LANGS.flatMap((lang) => levelsWithLessons.map((lv) => ({ params: { lang, level: lv.toLowerCase() } })));
+}
+const lang = Astro.params.lang as Lang;
+const level = Astro.params.level!.toUpperCase() as Level;
+const P = (s: string) => pick(s, lang);
+const s = t(lang);
+const groups = groupedAt(level);
+const n = lessonsAt(level).length;
+const name = P(LEVEL_NAME[level]);
+const T = {
+  title: `Ukrainian ${level} – ${P(LEVEL_NAME[level]).toLowerCase()}: all lessons|Ucraniano ${level} – ${P(LEVEL_NAME[level]).toLowerCase()}: todas las lecciones|乌克兰语 ${level}（${P(LEVEL_NAME[level])}）：全部课程`,
+  desc: `All Ukrainian lessons for level ${level}: alphabet, grammar, vocabulary and skills, with exercises and audio.|Todas las lecciones de ucraniano del nivel ${level}: alfabeto, gramática, vocabulario y destrezas, con ejercicios y audio.|${level} 级全部乌克兰语课程：字母、语法、词汇和技能，含练习和音频。`,
+  count: n === 1 ? '1 lesson|1 lección|1 节课' : `${n} lessons|${n} lecciones|${n} 节课`,
+  allIn: 'All lessons in this section →|Todas las lecciones de esta sección →|本部分全部课程 →',
+  levels: 'Levels|Niveles|级别',
+};
+---
+<Base lang={lang} title={P(T.title)} description={P(T.desc)} navActive="levels">
+  <div class="wrap lvp">
+    <nav aria-label={P(T.levels)} class="lv-switch">
+      {LEVELS.map((lv) => levelsWithLessons.includes(lv)
+        ? <a href={levelHref(lang, lv)} aria-current={lv === level ? 'page' : undefined} class={lv === level ? 'is-on' : ''}>{lv}</a>
+        : <span aria-disabled="true" title={s.comingSoon}>{lv}</span>)}
+    </nav>
+    <header class="head deco-wrap">
+      <span class="deco-letter" aria-hidden="true" style="right: 0; top: -10px; --deco-size: 200px">{level}</span>
+      <span class="tag tag-level">{level}</span>
+      <h1>{name}</h1>
+      <p class="muted">{P(T.count)}</p>
+    </header>
+
+    {groups.map((g) => (
+      <section class="sec" style={`--c: ${SECTION_COLOR[g.section][0]}`}>
+        <div class="sec-head">
+          <h2>{P(SECTION_LABEL[g.section])}</h2>
+          {SECTION_HREF[g.section] && <a href={SECTION_HREF[g.section]!(lang)}>{P(T.allIn)}</a>}
+        </div>
+        <div class="grid">
+          {g.items.map((e) => <LessonCard lang={lang} entry={e} showSection={false} />)}
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .lvp { padding-top: 24px; padding-bottom: 64px; }
+  .lv-switch { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lv-switch a, .lv-switch span { min-width: 52px; min-height: 44px; padding: 0 12px; display: grid; place-items: center; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--surface); font: 700 15px var(--display); color: var(--ink); }
+  .lv-switch a:hover { text-decoration: none; border-color: var(--brand); }
+  .lv-switch a.is-on { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .lv-switch span { color: var(--muted); opacity: .6; }
+  .head { padding: 32px 0 20px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+  h1 { font-size: clamp(32px, 5vw, 48px); }
+  .sec { padding-top: 28px; }
+  .sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 14px;
+    border-bottom: 2px solid var(--c); padding-bottom: 8px; }
+  .sec-head h2 { font-size: 24px; color: var(--c); }
+  .sec-head a { color: var(--c); font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+</style>

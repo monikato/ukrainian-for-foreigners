@@ -1,0 +1,30 @@
+---
+// One lesson card, used on level pages and section pages alike.
+import { pick, type Lang } from '../i18n';
+import { SECTION_COLOR, SECTION_LABEL, type Entry } from '../data/catalog';
+
+interface Props { lang: Lang; entry: Entry; showSection?: boolean; showLevel?: boolean }
+const { lang, entry: e, showSection = true, showLevel = false } = Astro.props;
+const [c, t] = SECTION_COLOR[e.section];
+---
+<a class="card lcard" href={e.href(lang)} style={`--c: ${c}; --t: ${t}`}>
+  {e.pic ? <span class="lc-pic" set:html={e.pic} /> : <span class="lc-pic lc-text" lang="uk">{e.picText}</span>}
+  <span class="lc-tags">
+    {showLevel && <span class="tag tag-level">{e.level}</span>}
+    {showSection && <span class="tag lc-sec">{pick(SECTION_LABEL[e.section], lang)}</span>}
+  </span>
+  <span class="lc-t" lang="uk">{e.title}</span>
+  <span class="muted lc-s">{pick(e.sub, lang)}</span>
+</a>
+
+<style>
+  .lcard { display: flex; flex-direction: column; gap: 8px; padding: 16px; color: var(--ink); border-top: 5px solid var(--c); }
+  .lcard:hover { text-decoration: none; color: var(--ink); border-color: var(--c); }
+  .lc-pic { display: block; background: var(--t); border-radius: 12px; padding: 10px; }
+  .lc-pic :global(svg) { width: 100%; height: 130px; display: block; }
+  .lc-text { height: 150px; display: grid; place-items: center; font: 700 34px var(--display); color: var(--c); }
+  .lc-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lc-sec { background: var(--t); color: var(--c); }
+  .lc-t { font: 600 20px/1.2 var(--display); }
+  .lc-s { font-size: 15px; }
+</style>

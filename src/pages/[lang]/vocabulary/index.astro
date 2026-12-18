@@ -1,7 +1,8 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import { LANGS, pick, type Lang } from '../../../i18n';
-import { VOCAB } from '../../../data/vocab';
+import LessonCard from '../../../components/LessonCard.astro';
+import { CATALOG, LEVELS, LEVEL_NAME, levelHref } from '../../../data/catalog';
 import { VOCAB_UI } from '../../../data/vocab-ui';
 
 export function getStaticPaths() {
@@ -9,6 +10,9 @@ export function getStaticPaths() {
 }
 const lang = Astro.params.lang as Lang;
 const P = (s: string) => pick(s, lang);
+// Same catalog as the level pages, so both always list the same lessons.
+const byLevel = LEVELS.map((lv) => ({ lv, items: CATALOG.filter((e) => e.section === 'vocabulary' && e.level === lv) })).filter((g) => g.items.length);
+const allOf = (lv: string) => P(`All ${lv} lessons →|Todas las lecciones ${lv} →|${lv} 全部课程 →`);
 ---
 <Base lang={lang} title={P(VOCAB_UI.indexTitle)} description={P(VOCAB_UI.indexMeta)} navActive="vocabulary">
   <div class="wrap vxi">
@@ -17,16 +21,17 @@ const P = (s: string) => pick(s, lang);
       <h1>{P(VOCAB_UI.indexTitle)}</h1>
       <p class="muted">{P(VOCAB_UI.indexLead)}</p>
     </header>
-    <div class="grid">
-      {VOCAB.map((l) => (
-        <a class="card item" href={`/${lang}/vocabulary/${l.level.toLowerCase()}/${l.slug}/`}>
-          <span class="pic" set:html={l.cards[l.info === 'faces' ? 0 : 0].pic} />
-          <span><span class="tag tag-level">{l.level}</span> <span class="muted">{P(l.topic)}</span></span>
-          <span class="t" lang="uk">{l.title}</span>
-          <span class="muted">{P(l.sub)}</span>
-        </a>
-      ))}
-    </div>
+    {byLevel.map((g) => (
+      <section class="lvl">
+        <div class="lvl-head">
+          <h2><span class="tag tag-level">{g.lv}</span> {P(LEVEL_NAME[g.lv])}</h2>
+          <a href={levelHref(lang, g.lv)}>{allOf(g.lv)}</a>
+        </div>
+        <div class="grid">
+          {g.items.map((e) => <LessonCard lang={lang} entry={e} showSection={false} />)}
+        </div>
+      </section>
+    ))}
   </div>
 </Base>
 <style>
@@ -34,9 +39,9 @@ const P = (s: string) => pick(s, lang);
   .head { padding: 40px 0 28px; }
   h1 { font-size: clamp(30px, 5vw, 44px); margin-bottom: 8px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
-  .item { display: flex; flex-direction: column; gap: 8px; padding: 16px; color: var(--ink); border-top: 5px solid var(--c-vocabulary); }
-  .item:hover { text-decoration: none; border-color: var(--c-vocabulary); color: var(--ink); }
-  .pic { display: block; background: var(--t-vocabulary); border-radius: 12px; padding: 10px; }
-  .pic :global(svg) { width: 100%; height: 130px; display: block; }
-  .t { font: 600 20px/1.2 var(--display); }
+  .lvl { padding-top: 24px; }
+  .lvl-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 14px;
+    border-bottom: 2px solid var(--c-vocabulary); padding-bottom: 8px; }
+  .lvl-head h2 { font-size: 22px; display: flex; align-items: center; gap: 10px; }
+  .lvl-head a { color: var(--c-vocabulary); font-weight: 600; }
 </style>

@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import Ornament from '../../components/Ornament.astro';
 import { LANGS, t, type Lang } from '../../i18n';
 import { HOME } from '../../data/home';
+import { LEVELS, lessonsAt, levelHref } from '../../data/catalog';
 
 export function getStaticPaths() {
   return LANGS.map((lang) => ({ params: { lang } }));
@@ -14,7 +15,6 @@ const H = HOME[lang];
 const s = t(lang);
 const lesson = `/${lang}/a0/alphabet/`;
 const wodAudio = fs.existsSync(path.join(process.cwd(), 'public', 'audio', 'words', 'vyshyvanka.mp3')) ? '/audio/words/vyshyvanka.mp3' : '';
-const codes = ['A0', 'A1', 'A2', 'B1', 'B2', 'C1'];
 const zeroBig = ['А Б В Г Ґ', 'ь ї є', 'ма́ма', 'Приві́т!'];
 const skillColors = ['grammar', 'vocabulary', 'listening', 'reading', 'speaking', 'writing'];
 ---
@@ -25,11 +25,11 @@ const skillColors = ['grammar', 'vocabulary', 'listening', 'reading', 'speaking'
       <h1>{H.h1}</h1>
       <p class="lead">{H.lead}</p>
       <div><a class="btn btn-primary btn-lg" href={lesson}>{H.startCta} →</a></div>
-      <div class="levels">
+      <div class="levels" id="levels">
         <span class="lv-label">{H.levelsLabel}</span>
         <div class="lv-row">
-          {codes.map((c, i) => i === 0
-            ? <a class="lv" href={lesson}><b>{c}</b><span>{H.levels[i]}</span></a>
+          {LEVELS.map((c, i) => lessonsAt(c).length
+            ? <a class="lv" href={levelHref(lang, c)}><b>{c}</b><span>{H.levels[i]}</span><em class="lv-n">{lessonsAt(c).length} {lessonsAt(c).length === 1 ? H.lessonWord : H.lessonsWord}</em></a>
             : <span class="lv is-soon" aria-disabled="true" title={s.comingSoon}><b>{c}</b><span>{H.levels[i]}</span><em>{s.soon}</em></span>)}
         </div>
       </div>
@@ -122,6 +122,7 @@ const skillColors = ['grammar', 'vocabulary', 'listening', 'reading', 'speaking'
   .lv b { font: 700 18px var(--display); }
   .lv span { font-size: 13px; color: var(--muted); }
   .lv.is-soon { border: 1px solid var(--line); opacity: .75; }
+  .lv .lv-n { color: var(--brand); }
   .lv em { font-style: normal; font-size: 11px; font-weight: 700; color: #6b4d12; }
   .hero-side { flex: 1 1 320px; display: flex; flex-direction: column; gap: 16px; }
   .test-card { background: var(--brand); color: #fff; border-radius: 20px; padding: 28px 28px 0; display: flex; flex-direction: column; gap: 12px; overflow: hidden; }
