@@ -1,0 +1,42 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { LANGS, pick, type Lang } from '../../../i18n';
+import { VOCAB } from '../../../data/vocab';
+import { VOCAB_UI } from '../../../data/vocab-ui';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const P = (s: string) => pick(s, lang);
+---
+<Base lang={lang} title={P(VOCAB_UI.indexTitle)} description={P(VOCAB_UI.indexMeta)} navActive="vocabulary">
+  <div class="wrap vxi">
+    <header class="deco-wrap head">
+      <span class="deco-letter" aria-hidden="true" lang="uk" style="right: 0; top: -20px; --deco-size: 220px">Сл</span>
+      <h1>{P(VOCAB_UI.indexTitle)}</h1>
+      <p class="muted">{P(VOCAB_UI.indexLead)}</p>
+    </header>
+    <div class="grid">
+      {VOCAB.map((l) => (
+        <a class="card item" href={`/${lang}/vocabulary/${l.level.toLowerCase()}/${l.slug}/`}>
+          <span class="pic" set:html={l.cards[l.info === 'faces' ? 0 : 0].pic} />
+          <span><span class="tag tag-level">{l.level}</span> <span class="muted">{P(l.topic)}</span></span>
+          <span class="t" lang="uk">{l.title}</span>
+          <span class="muted">{P(l.sub)}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</Base>
+<style>
+  .vxi { padding-bottom: 56px; }
+  .head { padding: 40px 0 28px; }
+  h1 { font-size: clamp(30px, 5vw, 44px); margin-bottom: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .item { display: flex; flex-direction: column; gap: 8px; padding: 16px; color: var(--ink); border-top: 5px solid var(--c-vocabulary); }
+  .item:hover { text-decoration: none; border-color: var(--c-vocabulary); color: var(--ink); }
+  .pic { display: block; background: var(--t-vocabulary); border-radius: 12px; padding: 10px; }
+  .pic :global(svg) { width: 100%; height: 130px; display: block; }
+  .t { font: 600 20px/1.2 var(--display); }
+</style>

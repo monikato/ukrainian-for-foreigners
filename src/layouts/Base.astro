@@ -40,7 +40,9 @@ const navItems: [keyof typeof s.nav, string | null][] = [
       </a>
       <nav aria-label="Main" class="main-nav">
         {navItems.map(([k]) => (
-          <span class={'nav-item' + (navActive === k ? ' is-active' : '')} aria-disabled={navActive === k ? undefined : 'true'} title={navActive === k ? undefined : s.comingSoon}>{s.nav[k]}</span>
+          k === 'vocabulary'
+            ? <a class={'nav-item' + (navActive === k ? ' is-active' : '')} href={`/${lang}/vocabulary/`} aria-current={navActive === k ? 'page' : undefined}>{s.nav[k]}</a>
+            : <span class={'nav-item' + (navActive === k ? ' is-active' : '')} aria-disabled={navActive === k ? undefined : 'true'} title={navActive === k ? undefined : s.comingSoon}>{s.nav[k]}</span>
         ))}
       </nav>
       <div class="lang-switch" role="group" aria-label={s.langMenu}>
