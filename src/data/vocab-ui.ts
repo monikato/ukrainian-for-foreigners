@@ -15,7 +15,7 @@ export const VOCAB_UI = {
   wordsH: 'Words|Palabras|词汇', tapCard: 'Tap a card to hear the word.|Toca una tarjeta para escuchar la palabra.|点击卡片听单词。',
   alsoUseful: 'Also useful|También útil|其他常用词', ruleH: 'How to use them|Cómo se usan|怎么用',
   toPractice: 'Go to the exercises|Ir a los ejercicios|去做练习',
-  wsTitle: 'Worksheet|Ficha|练习册', wsText: 'PDF, 7 pages A4, with audio tracks and an answer key. Prints well in black and white.|PDF, 7 páginas A4, con pistas de audio y soluciones. Se imprime bien en blanco y negro.|PDF，7 页 A4，含音频和答案，黑白打印也清晰。',
+  wsTitle: 'Worksheet|Ficha|练习册', wsText: 'PDF, 12 pages A4, with audio tracks and an answer key. Prints well in black and white.|PDF, 12 páginas A4, con pistas de audio y soluciones. Se imprime bien en blanco y negro.|PDF，12 页 A4，含音频和答案，黑白打印也清晰。',
   wsBuy: 'Buy and download|Comprar y descargar|购买并下载', tnH: 'For teachers|Para profesores|教师专区',
   next: 'Next lesson|Siguiente lección|下一课',
   // exercises
