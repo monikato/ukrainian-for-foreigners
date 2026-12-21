@@ -3,6 +3,7 @@
 // shows up on its level page automatically. Strings with "|" are EN|ES|ZH.
 import type { Lang } from '../i18n';
 import { VOCAB } from './vocab';
+import { READING } from './reading';
 import { LESSON_TEXT } from './a0-alphabet';
 import { SPRITES } from '../lib/vocab-art';
 
@@ -41,6 +42,7 @@ export const SECTION_COLOR: Record<Section, [string, string]> = {
 /** Link to the section's own page, where one exists. */
 export const SECTION_HREF: Partial<Record<Section, (lang: Lang) => string>> = {
   vocabulary: (lang) => `/${lang}/vocabulary/`,
+  reading: (lang) => `/${lang}/reading/`,
 };
 
 export const LEVEL_NAME: Record<Level, string> = {
@@ -64,6 +66,9 @@ export interface Entry {
   /** Picture for the card: inline SVG, or a short Ukrainian text drawn in big letters. */
   pic?: string;
   picText?: string;
+  /** Cover photo for the card (reading texts). */
+  img?: string;
+  imgAlt?: string;
 }
 
 const alphabet: Entry = {
@@ -80,8 +85,14 @@ const vocabulary: Entry[] = VOCAB.map((l) => ({
   title: l.title, sub: l.sub, pic: standalone(l.cards[0]?.pic),
 }));
 
-// New sections go here, e.g. ...GRAMMAR.map(...), ...READING.map(...)
-export const CATALOG: Entry[] = [alphabet, ...vocabulary];
+const reading: Entry[] = READING.map((r) => ({
+  id: `reading-${r.level.toLowerCase()}-${r.slug}`, section: 'reading', level: r.level,
+  href: (lang: Lang) => `/${lang}/reading/${r.level.toLowerCase()}/${r.slug}/`,
+  title: r.title, sub: r.sub, img: r.cover, imgAlt: r.coverAlt,
+}));
+
+// New sections go here, e.g. ...GRAMMAR.map(...)
+export const CATALOG: Entry[] = [alphabet, ...vocabulary, ...reading];
 
 export const lessonsAt = (level: Level) => CATALOG.filter((e) => e.level === level);
 export const levelsWithLessons = LEVELS.filter((lv) => lessonsAt(lv).length > 0);

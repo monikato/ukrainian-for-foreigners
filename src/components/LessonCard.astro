@@ -8,7 +8,8 @@ const { lang, entry: e, showSection = true, showLevel = false } = Astro.props;
 const [c, t] = SECTION_COLOR[e.section];
 ---
 <a class="card lcard" href={e.href(lang)} style={`--c: ${c}; --t: ${t}`}>
-  {e.pic ? <span class="lc-pic" set:html={e.pic} /> : <span class="lc-pic lc-text" lang="uk">{e.picText}</span>}
+  {e.img ? <img class="lc-img" src={e.img} alt={pick(e.imgAlt ?? '', lang)} width="1200" height="800" loading="lazy" decoding="async" />
+    : e.pic ? <span class="lc-pic" set:html={e.pic} /> : <span class="lc-pic lc-text" lang="uk">{e.picText}</span>}
   <span class="lc-tags">
     {showLevel && <span class="tag tag-level">{e.level}</span>}
     {showSection && <span class="tag lc-sec">{pick(SECTION_LABEL[e.section], lang)}</span>}
@@ -22,6 +23,7 @@ const [c, t] = SECTION_COLOR[e.section];
   .lcard:hover { text-decoration: none; color: var(--ink); border-color: var(--c); }
   .lc-pic { display: block; background: var(--t); border-radius: 12px; padding: 10px; }
   .lc-pic :global(svg) { width: 100%; height: 130px; display: block; }
+  .lc-img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 12px; background: var(--t); }
   .lc-text { height: 150px; display: grid; place-items: center; font: 700 34px var(--display); color: var(--c); }
   .lc-tags { display: flex; flex-wrap: wrap; gap: 6px; }
   .lc-sec { background: var(--t); color: var(--c); }
