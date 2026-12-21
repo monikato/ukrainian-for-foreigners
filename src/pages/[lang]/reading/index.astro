@@ -1,0 +1,34 @@
+---
+// Reading section: every text, grouped by level. Built from the same catalog as the level pages.
+import Base from '../../../layouts/Base.astro';
+import LessonCard from '../../../components/LessonCard.astro';
+import { LANGS, pick, type Lang } from '../../../i18n';
+import { CATALOG, LEVELS } from '../../../data/catalog';
+import { READING_UI } from '../../../data/reading-ui';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const P = (s: string) => pick(s, lang);
+// One text per level so far, so one grid in level order; each card carries its level tag.
+const items = LEVELS.flatMap((lv) => CATALOG.filter((e) => e.section === 'reading' && e.level === lv));
+---
+<Base lang={lang} title={P(READING_UI.indexTitle)} description={P(READING_UI.indexMeta)} navActive="skills">
+  <div class="wrap rdi">
+    <header class="deco-wrap head">
+      <span class="deco-letter" aria-hidden="true" lang="uk" style="right: 0; top: -20px; --deco-size: 220px; -webkit-text-stroke-color: var(--c-reading)">Чт</span>
+      <h1>{P(READING_UI.indexTitle)}</h1>
+      <p class="muted">{P(READING_UI.indexLead)}</p>
+    </header>
+    <div class="grid">
+      {items.map((e) => <LessonCard lang={lang} entry={e} showSection={false} showLevel={true} />)}
+    </div>
+  </div>
+</Base>
+<style>
+  .rdi { padding-bottom: 56px; }
+  .head { padding: 40px 0 28px; max-width: 820px; }
+  h1 { font-size: clamp(30px, 5vw, 44px); margin-bottom: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+</style>

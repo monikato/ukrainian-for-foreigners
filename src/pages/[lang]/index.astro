@@ -5,7 +5,7 @@ import Base from '../../layouts/Base.astro';
 import Ornament from '../../components/Ornament.astro';
 import { LANGS, t, type Lang } from '../../i18n';
 import { HOME } from '../../data/home';
-import { LEVELS, lessonsAt, levelHref } from '../../data/catalog';
+import { LEVELS, lessonsAt, levelHref, SECTION_HREF, type Section } from '../../data/catalog';
 
 export function getStaticPaths() {
   return LANGS.map((lang) => ({ params: { lang } }));
@@ -16,7 +16,8 @@ const s = t(lang);
 const lesson = `/${lang}/a0/alphabet/`;
 const wodAudio = fs.existsSync(path.join(process.cwd(), 'public', 'audio', 'words', 'vyshyvanka.mp3')) ? '/audio/words/vyshyvanka.mp3' : '';
 const zeroBig = ['А Б В Г Ґ', 'ь ї є', 'ма́ма', 'Приві́т!'];
-const skillColors = ['grammar', 'vocabulary', 'listening', 'reading', 'speaking', 'writing'];
+const skillColors = ['grammar', 'vocabulary', 'listening', 'reading', 'speaking', 'writing'] as Section[];
+const SKILL_HREF = SECTION_HREF;
 ---
 <Base lang={lang} title={H.metaTitle} description={H.metaDesc}>
   <section class="wrap hero">
@@ -73,8 +74,8 @@ const skillColors = ['grammar', 'vocabulary', 'listening', 'reading', 'speaking'
     <h2 class="section-title">{H.skillsTitle}</h2>
     <div class="skills">
       {H.skills.map(([title, text], i) => (
-        <Fragment>{(() => { const Tag = skillColors[i] === 'vocabulary' ? 'a' : 'div'; return (
-        <Tag class="skill card" href={Tag === 'a' ? `/${lang}/vocabulary/` : undefined} style={`--c: var(--c-${skillColors[i]}); --t: var(--t-${skillColors[i]})`}>
+        <Fragment>{(() => { const href = SKILL_HREF[skillColors[i]]; const Tag = href ? 'a' : 'div'; return (
+        <Tag class="skill card" href={href ? href(lang) : undefined} style={`--c: var(--c-${skillColors[i]}); --t: var(--t-${skillColors[i]})`}>
           <div class="skill-band"><Ornament color={`var(--c-${skillColors[i]})`} /></div>
           <div class="skill-body">
             <span class="skill-t">{title}</span>

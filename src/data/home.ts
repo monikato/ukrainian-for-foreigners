@@ -21,7 +21,7 @@ export const HOME = {
     skillsTitle: 'Practise by skill',
     skills: [
       ['Grammar', 'Cases, verbs, aspect, motion'], ['Vocabulary', 'Family, food, city, work, travel'], ['Listening', 'Dialogues with native speakers'],
-      ['Reading', 'Short texts with stress marks'], ['Speaking', 'Phrases to repeat and role-plays'], ['Writing', 'Dictations and short tasks'],
+      ['Reading', 'Short texts from A0 to B2 with exercises'], ['Speaking', 'Phrases to repeat and role-plays'], ['Writing', 'Dictations and short tasks'],
     ],
     wsTitle: 'Worksheets to print', wsText: 'PDF with answer keys. Buy one worksheet, a pack, or get them all with PRO.',
     wsCard: ['Lesson worksheet', 'Alphabet: write, read, play', 'Handwriting for all 33 letters, reading, games and cut-out cards. 8 pages, A4.'],
@@ -48,7 +48,7 @@ export const HOME = {
     skillsTitle: 'Practica por destrezas',
     skills: [
       ['Gramática', 'Casos, verbos, aspecto, movimiento'], ['Vocabulario', 'Familia, comida, ciudad, trabajo, viajes'], ['Comprensión auditiva', 'Diálogos con hablantes nativos'],
-      ['Lectura', 'Textos breves con acentos'], ['Expresión oral', 'Frases para repetir y juegos de rol'], ['Expresión escrita', 'Dictados y tareas breves'],
+      ['Lectura', 'Textos cortos de A0 a B2 con ejercicios'], ['Expresión oral', 'Frases para repetir y juegos de rol'], ['Expresión escrita', 'Dictados y tareas breves'],
     ],
     wsTitle: 'Fichas para imprimir', wsText: 'PDF con soluciones. Compra una ficha, un pack o consíguelas todas con PRO.',
     wsCard: ['Ficha de la lección', 'Alfabeto: escribe, lee, juega', 'Caligrafía de las 33 letras, lectura, juegos y tarjetas para recortar. 8 páginas, A4.'],
@@ -75,7 +75,7 @@ export const HOME = {
     skillsTitle: '按技能练习',
     skills: [
       ['语法', '格、动词、体、运动动词'], ['词汇', '家庭、食物、城市、工作、旅行'], ['听力', '母语者对话'],
-      ['阅读', '带重音标记的短文'], ['口语', '跟读和角色扮演'], ['写作', '听写和短练习'],
+      ['阅读', 'A0 到 B2 的短文和练习'], ['口语', '跟读和角色扮演'], ['写作', '听写和短练习'],
     ],
     wsTitle: '可打印练习册', wsText: '带答案的 PDF。可单独购买、购买套装，或通过 PRO 获取全部。',
     wsCard: ['本课练习册', '字母：写、读、玩', '33 个字母书写练习、朗读、游戏和剪切卡片。8 页，A4。'],
